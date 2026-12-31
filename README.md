@@ -19,7 +19,8 @@ touch, mouse, and keyboard and use no external libraries or images.
 
 The included workflow publishes the site whenever changes are pushed to
 `main`. In the repository's **Settings → Pages**, set the build and deployment
-source to **GitHub Actions**. The site will then be available at
+source to **GitHub Actions**, then rerun **Publish website** from the Actions
+tab (or push another commit). The site will then be available at
 `https://kridhuu.github.io/Chesserly/`.
 
 ## Run locally
