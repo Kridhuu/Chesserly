@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1e8">
+  <meta name="description" content="A simple, touch-friendly chess game designed for Kindle browsers.">
+  <title>Chesserly — Chess for your Kindle</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Chesserly home">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <span>CHESSERLY</span>
+      </a>
+      <span class="device-note">A quiet game, wherever you are.</span>
+    </header>
+
+    <section class="game" aria-label="Chess game">
+      <div class="board-wrap">
+        <div class="player-strip opponent-strip">
+          <span class="player-piece" aria-hidden="true">♚</span>
+          <span id="opponent-name">Computer</span>
+          <span class="player-color">BLACK</span>
+        </div>
+        <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+        <div class="player-strip">
+          <span class="player-piece white-piece" aria-hidden="true">♔</span>
+          <span>You</span>
+          <span class="player-color">WHITE</span>
+        </div>
+      </div>
+
+      <aside class="panel" aria-label="Game controls">
+        <p class="eyebrow">YOUR NEXT MOVE</p>
+        <h1 id="game-status" aria-live="polite">Choose a square to begin.</h1>
+
+        <div class="mode-picker" role="group" aria-label="Choose who to play">
+          <button id="computer-mode" class="mode-button active" type="button" aria-pressed="true">Play computer</button>
+          <button id="friend-mode" class="mode-button" type="button" aria-pressed="false">Play a friend</button>
+        </div>
+
+        <div class="action-row">
+          <button id="new-game" class="action-button primary" type="button">New game</button>
+          <button id="undo" class="action-button" type="button" disabled>Undo</button>
+          <button id="flip" class="action-button" type="button" aria-pressed="false">Flip board</button>
+        </div>
+
+        <section class="moves-section" aria-labelledby="moves-heading">
+          <div class="section-heading">
+            <h2 id="moves-heading">Moves</h2>
+            <span id="move-count">0</span>
+          </div>
+          <ol id="move-list" class="move-list" aria-label="Move history">
+            <li class="empty-moves">Your moves will appear here.</li>
+          </ol>
+        </section>
+
+        <p class="tip"><span aria-hidden="true">TIP</span> Tap a piece, then tap where you want it to go.</p>
+      </aside>
+    </section>
+
+    <div id="promotion" class="promotion-backdrop" hidden>
+      <section class="promotion-card" role="dialog" aria-modal="true" aria-labelledby="promotion-title">
+        <h2 id="promotion-title">Choose your promotion</h2>
+        <p>Your pawn reached the other side.</p>
+        <div class="promotion-choices">
+          <button type="button" data-piece="q" aria-label="Promote to queen"></button>
+          <button type="button" data-piece="r" aria-label="Promote to rook"></button>
+          <button type="button" data-piece="b" aria-label="Promote to bishop"></button>
+          <button type="button" data-piece="n" aria-label="Promote to knight"></button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
