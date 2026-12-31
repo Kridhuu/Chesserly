@@ -168,8 +168,8 @@ button {
   position: relative;
   z-index: 1;
   font-family: "DejaVu Sans", "Arial Unicode MS", "Noto Sans Symbols 2", "Times New Roman", serif;
-  font-size: clamp(32px, 7.2vw, 78px);
-  line-height: 1;
+  font-size: min(7.2vw, 6.5vh, 68px);
+  line-height: 0.9;
   pointer-events: none;
 }
 
@@ -655,6 +655,10 @@ button {
 
   .board-wrap {
     width: min(92vw, 60vh, 620px);
+  }
+
+  .piece {
+    font-size: min(8vw, 5vh, 42px);
   }
 
   .panel {
