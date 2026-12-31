@@ -11,6 +11,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   min-width: 320px;
@@ -36,6 +40,37 @@ button {
   margin-bottom: 14px;
   border-bottom: 1px solid #c9c5ba;
   padding-bottom: 14px;
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 auto;
+}
+
+.nav-button {
+  min-width: 76px;
+  min-height: 40px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: #55534d;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.nav-button.active {
+  background: #22221f;
+  color: #fff;
+}
+
+.nav-button:focus-visible,
+.bot-card:focus-visible {
+  outline: 3px solid #171715;
+  outline-offset: 2px;
 }
 
 .brand {
@@ -224,6 +259,10 @@ button {
   width: min(290px, 30vw);
   flex: 0 0 min(290px, 30vw);
   padding-top: 17px;
+}
+
+.panel h2 {
+  font-family: Georgia, "Times New Roman", serif;
 }
 
 .eyebrow {
@@ -433,13 +472,175 @@ button {
   touch-action: manipulation;
 }
 
+.bot-library {
+  max-width: 990px;
+  margin: 48px auto 20px;
+  text-align: center;
+}
+
+.bot-intro h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(30px, 5vw, 44px);
+  font-weight: 500;
+}
+
+.bot-intro > p:last-child {
+  margin: 10px 0 28px;
+  color: #5d5a52;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+}
+
+.bot-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.bot-card {
+  display: flex;
+  min-height: 240px;
+  align-items: center;
+  flex-direction: column;
+  border: 1px solid #c9c5ba;
+  border-radius: 3px;
+  background: #f7f5ee;
+  padding: 22px 18px;
+  color: #22221f;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bot-card.selected {
+  border: 2px solid #22221f;
+  box-shadow: 0 3px 0 #22221f;
+}
+
+.bot-avatar {
+  display: grid;
+  width: 66px;
+  height: 66px;
+  place-items: center;
+  border: 1px solid #77746b;
+  border-radius: 50%;
+  background: #eeeae0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 43px;
+}
+
+.bot-name {
+  margin-top: 11px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.bot-rating {
+  margin-top: 4px;
+  color: #66635b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+.bot-description {
+  max-width: 235px;
+  margin-top: 12px;
+  color: #5d5a52;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.start-bot-button {
+  width: min(330px, 100%);
+  margin-top: 25px;
+}
+
+.bot-note {
+  margin: 13px 0 0;
+  color: #6a675e;
+  font-size: 12px;
+}
+
+.puzzle-card {
+  border: 1px solid #c9c5ba;
+  background: #f7f5ee;
+  padding: 18px;
+}
+
+.puzzle-card .eyebrow {
+  margin-bottom: 7px;
+}
+
+.puzzle-card h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.puzzle-description,
+.puzzle-hint,
+.puzzle-feedback {
+  color: #55534d;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.puzzle-hint {
+  border-left: 3px solid #77746b;
+  padding-left: 10px;
+}
+
+.puzzle-feedback {
+  min-height: 20px;
+  color: #22221f;
+  font-weight: 700;
+}
+
+.puzzle-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.puzzle-progress {
+  margin: 12px 0 0;
+  color: #6a675e;
+  font-size: 12px;
+  text-align: center;
+}
+
+.puzzle-move-list {
+  margin: 0;
+  padding: 8px 0;
+  color: #3f3d37;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14px;
+  list-style: none;
+}
+
 @media (max-width: 760px) {
   .app {
     padding: 13px 14px 22px;
   }
 
   .topbar {
+    flex-wrap: wrap;
     margin-bottom: 10px;
+  }
+
+  .main-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .nav-button {
+    flex: 1;
   }
 
   .device-note {
@@ -478,6 +679,54 @@ button {
 
   .tip {
     margin-top: 12px;
+  }
+
+  .bot-library {
+    margin-top: 27px;
+  }
+
+  .bot-intro > p:last-child {
+    margin-bottom: 18px;
+  }
+
+  .bot-cards {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .bot-card {
+    display: grid;
+    min-height: 124px;
+    grid-template-columns: 58px 1fr auto;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 12px;
+    padding: 14px;
+    text-align: left;
+  }
+
+  .bot-avatar {
+    width: 54px;
+    height: 54px;
+    grid-row: 1 / 4;
+    font-size: 36px;
+  }
+
+  .bot-name {
+    align-self: end;
+    margin: 0;
+    font-size: 20px;
+  }
+
+  .bot-rating {
+    grid-column: 2;
+    margin-top: 3px;
+  }
+
+  .bot-description {
+    grid-column: 2 / -1;
+    max-width: none;
+    margin-top: 8px;
+    font-size: 13px;
   }
 }
 

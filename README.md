@@ -7,9 +7,14 @@ page has loaded is needed.
 ## Play
 
 Open `index.html` in a browser, or visit the published GitHub Pages site. Choose
-**Play computer** for a game against the built-in easy opponent, or **Play a
-friend** for pass-and-play on the same screen. Tap a piece, then its destination.
+**Play computer** for a game against the built-in bot, or **Two players** for
+pass-and-play on the same screen. In two-player mode the board automatically
+turns toward the player whose move it is. Tap a piece, then its destination.
 Use **Undo**, **New game**, and **Flip board** whenever you need them.
+
+Choose **Bots** for three built-in playing strengths, or **Puzzles** to solve
+short checkmate and tactic challenges with optional hints. Everything runs in
+the browser; no sign-in or external game service is needed.
 
 The game supports legal moves, check and checkmate, castling, en passant, pawn
 promotion, stalemate, and common draw rules. The board and controls work with

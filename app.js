@@ -7,6 +7,40 @@
   };
   var PROMOTIONS = ["q", "r", "b", "n"];
   var VALUES = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  var BOTS = [
+    { name: "Pip", depth: 0 },
+    { name: "Marlow", depth: 1 },
+    { name: "Vera", depth: 2 }
+  ];
+  var PUZZLES = [
+    {
+      title: "A queen's touch",
+      description: "White to move. Find checkmate in one.",
+      hint: "The queen can land beside the black king, protected by your king.",
+      fen: "7k/5Q2/6K1/8/8/8/8/8 w - - 0 1",
+      from: "f7",
+      to: "g7",
+      promotion: null
+    },
+    {
+      title: "Royal escort",
+      description: "White to move. Find checkmate in one.",
+      hint: "Move your queen next to the king. Your king protects its landing square.",
+      fen: "k7/2Q5/1K6/8/8/8/8/8 w - - 0 1",
+      from: "c7",
+      to: "b7",
+      promotion: null
+    },
+    {
+      title: "Stop the check",
+      description: "White is in check. Find the move that wins the attacking queen.",
+      hint: "Your rook can travel up the open a-file and capture the checking piece.",
+      fen: "q6k/8/8/8/8/8/8/R6K w - - 0 1",
+      from: "a1",
+      to: "a8",
+      promotion: null
+    }
+  ];
   var boardElement = document.getElementById("board");
   var statusElement = document.getElementById("game-status");
   var moveListElement = document.getElementById("move-list");
@@ -16,6 +50,14 @@
   var computerModeButton = document.getElementById("computer-mode");
   var friendModeButton = document.getElementById("friend-mode");
   var computerMode = true;
+  var activeView = "play";
+  var botLevel = 1;
+  var puzzleActive = false;
+  var puzzleIndex = 0;
+  var puzzlesSolved = 0;
+  var puzzleSolved = false;
+  var puzzleFeedback = "";
+  var puzzleHintShown = false;
   var flipped = false;
   var state;
   var selected = null;
@@ -44,6 +86,41 @@
       ep: null,
       halfmove: 0,
       fullmove: 1
+    };
+  }
+
+  function squareFromName(name) {
+    return (8 - Number(name.charAt(1))) * 8 + "abcdefgh".indexOf(name.charAt(0));
+  }
+
+  function stateFromFen(fen) {
+    var fields = fen.split(" ");
+    var rows = fields[0].split("/");
+    var board = [];
+    for (var r = 0; r < rows.length; r += 1) {
+      for (var c = 0; c < rows[r].length; c += 1) {
+        var token = rows[r].charAt(c);
+        if (token >= "1" && token <= "8") {
+          var emptySquares = Number(token);
+          for (var empty = 0; empty < emptySquares; empty += 1) board.push(null);
+        } else {
+          board.push(token);
+        }
+      }
+    }
+    var rights = fields[2];
+    return {
+      board: board,
+      turn: fields[1],
+      castling: {
+        K: rights.indexOf("K") !== -1,
+        Q: rights.indexOf("Q") !== -1,
+        k: rights.indexOf("k") !== -1,
+        q: rights.indexOf("q") !== -1
+      },
+      ep: fields[3] === "-" ? null : squareFromName(fields[3]),
+      halfmove: Number(fields[4]) || 0,
+      fullmove: Number(fields[5]) || 1
     };
   }
 
@@ -370,9 +447,17 @@
   }
 
   function describeStatus(position, result) {
+    if (puzzleActive) {
+      if (puzzleSolved) return "Puzzle solved!";
+      if (puzzleFeedback) return puzzleFeedback;
+      if (result.check) return "Find a way out of check.";
+      return "Find the best move.";
+    }
     if (result.over) return result.message;
     var side = position.turn === "w" ? "White" : "Black";
-    if (computerMode && position.turn === "b") return thinking ? "Computer is thinking…" : "Computer to move";
+    if (computerMode && position.turn === "b") {
+      return thinking ? BOTS[botLevel].name + " is thinking…" : BOTS[botLevel].name + " to move";
+    }
     if (result.check) return side + " is in check.";
     if (position.turn === "w") return computerMode ? "Your move — White" : "White to move";
     return computerMode ? "Computer to move" : "Black to move";
@@ -467,7 +552,7 @@
     var bestScore = Infinity;
     var bestMoves = [];
     for (var i = 0; i < moves.length; i += 1) {
-      var score = search(applyMove(position, moves[i]), 1, -Infinity, Infinity);
+      var score = search(applyMove(position, moves[i]), BOTS[botLevel].depth, -Infinity, Infinity);
       if (score < bestScore) {
         bestScore = score;
         bestMoves = [moves[i]];
@@ -543,29 +628,113 @@
     moveCountElement.textContent = String(history.length);
   }
 
+  function renderPlayers() {
+    var topColor = flipped ? "w" : "b";
+    var bottomColor = other(topColor);
+    var colors = [topColor, bottomColor];
+    var pieces = ["top-player-piece", "bottom-player-piece"];
+    var names = ["top-player-name", "bottom-player-name"];
+    var labels = ["top-player-color", "bottom-player-color"];
+    for (var i = 0; i < colors.length; i += 1) {
+      var color = colors[i];
+      var name = puzzleActive ? (color === "w" ? "You" : "Puzzle") :
+        (computerMode ? (color === "w" ? "You" : BOTS[botLevel].name) : (color === "w" ? "White" : "Black"));
+      var piece = document.getElementById(pieces[i]);
+      piece.textContent = color === "w" ? GLYPHS.K : GLYPHS.k;
+      piece.className = "player-piece" + (color === "w" ? " white-piece" : "");
+      document.getElementById(names[i]).textContent = name;
+      document.getElementById(labels[i]).textContent = color === "w" ? "WHITE" : "BLACK";
+    }
+  }
+
+  function renderPuzzle() {
+    var puzzle = PUZZLES[puzzleIndex];
+    document.getElementById("puzzle-title").textContent = puzzle.title;
+    document.getElementById("puzzle-description").textContent = puzzle.description;
+    var hint = document.getElementById("puzzle-hint");
+    hint.textContent = puzzle.hint;
+    hint.hidden = !puzzleHintShown;
+    document.getElementById("puzzle-feedback").textContent =
+      puzzleSolved ? "Nice work — puzzle solved." : puzzleFeedback;
+    document.getElementById("puzzle-progress").textContent =
+      "Puzzle " + (puzzleIndex + 1) + " of " + PUZZLES.length + " · " + puzzlesSolved + " solved";
+    document.getElementById("show-hint").textContent = puzzleHintShown ? "Hide hint" : "Show hint";
+    var html = "";
+    for (var i = 0; i < history.length; i += 1) html += "<li>" + history[i].notation + "</li>";
+    document.getElementById("puzzle-move-list").innerHTML = html || "<li>Make your move on the board.</li>";
+  }
+
+  function renderView() {
+    document.getElementById("game").hidden = activeView === "bots";
+    document.getElementById("bot-library").hidden = activeView !== "bots";
+    document.getElementById("play-panel").hidden = activeView !== "play";
+    document.getElementById("puzzle-panel").hidden = activeView !== "puzzles";
+    document.getElementById("moves-section").hidden = activeView !== "play";
+    document.getElementById("puzzle-moves-section").hidden = activeView !== "puzzles";
+    document.getElementById("panel-eyebrow").textContent =
+      activeView === "puzzles" ? "PUZZLE TRAINER" : "YOUR NEXT MOVE";
+    var navigation = document.querySelectorAll("[data-view]");
+    for (var i = 0; i < navigation.length; i += 1) {
+      var active = navigation[i].getAttribute("data-view") === activeView;
+      navigation[i].className = "nav-button" + (active ? " active" : "");
+      if (active) navigation[i].setAttribute("aria-current", "page");
+      else navigation[i].removeAttribute("aria-current");
+    }
+    var botCards = document.querySelectorAll(".bot-card");
+    for (i = 0; i < botCards.length; i += 1) {
+      var selectedBot = Number(botCards[i].getAttribute("data-level")) === botLevel;
+      botCards[i].className = "bot-card" + (selectedBot ? " selected" : "");
+      botCards[i].setAttribute("aria-pressed", selectedBot ? "true" : "false");
+    }
+    document.getElementById("start-bot-game").textContent = "Play " + BOTS[botLevel].name;
+  }
+
   function render() {
     var result = gameResult(state);
-    gameOver = result.over;
+    gameOver = result.over && !puzzleActive;
     statusElement.textContent = describeStatus(state, result);
-    undoButton.disabled = history.length === 0 || (thinking && !computerTimer);
-    document.getElementById("opponent-name").textContent = computerMode ? "Computer" : "Black";
+    undoButton.disabled = puzzleActive || history.length === 0 || (thinking && !computerTimer);
+    document.getElementById("flip").setAttribute("aria-pressed", flipped ? "true" : "false");
+    renderPlayers();
     renderBoard();
     renderMoves();
+    renderPuzzle();
+    renderView();
   }
 
   function commitMove(move, allMoves) {
+    if (puzzleActive) {
+      var puzzle = PUZZLES[puzzleIndex];
+      var isCorrect = move.from === squareFromName(puzzle.from) &&
+        move.to === squareFromName(puzzle.to) &&
+        (move.promotion || null) === puzzle.promotion;
+      if (!isCorrect) {
+        puzzleFeedback = "That move is legal, but it does not solve this puzzle. Try again.";
+        selected = null;
+        selectedMoves = [];
+        render();
+        return;
+      }
+    }
     var before = state;
     var next = applyMove(before, move);
     var notation = moveNotation(before, move, allMoves, next);
     history.push({ state: before, move: move, notation: notation });
     state = next;
     lastMove = { from: move.from, to: move.to };
+    if (puzzleActive) {
+      puzzleSolved = true;
+      puzzlesSolved += 1;
+      puzzleFeedback = "";
+    } else if (!computerMode) {
+      flipped = state.turn === "b";
+    }
     selected = null;
     selectedMoves = [];
     pendingPromotion = null;
     promotionElement.hidden = true;
     render();
-    if (!gameOver && computerMode && state.turn === "b") scheduleComputerMove();
+    if (!puzzleActive && !gameOver && computerMode && state.turn === "b") scheduleComputerMove();
   }
 
   function scheduleComputerMove() {
@@ -586,7 +755,7 @@
   }
 
   function chooseSquare(square) {
-    if (gameOver || thinking || promotionElement.hidden === false) return;
+    if (gameOver || puzzleSolved || thinking || promotionElement.hidden === false) return;
     var targetMoves = [];
     for (var i = 0; i < selectedMoves.length; i += 1) {
       if (selectedMoves[i].to === square) targetMoves.push(selectedMoves[i]);
@@ -637,8 +806,49 @@
     lastMove = null;
     history = [];
     pendingPromotion = null;
+    puzzleActive = false;
+    puzzleSolved = false;
+    puzzleFeedback = "";
+    puzzleHintShown = false;
+    flipped = false;
     promotionElement.hidden = true;
     render();
+  }
+
+  function loadPuzzle() {
+    if (computerTimer !== null) window.clearTimeout(computerTimer);
+    computerTimer = null;
+    thinking = false;
+    puzzleActive = true;
+    puzzleSolved = false;
+    puzzleFeedback = "";
+    puzzleHintShown = false;
+    state = stateFromFen(PUZZLES[puzzleIndex].fen);
+    selected = null;
+    selectedMoves = [];
+    lastMove = null;
+    history = [];
+    pendingPromotion = null;
+    flipped = false;
+    promotionElement.hidden = true;
+    render();
+  }
+
+  function showView(view) {
+    if (view === "puzzles") {
+      activeView = "puzzles";
+      loadPuzzle();
+      return;
+    }
+    if (computerTimer !== null) {
+      window.clearTimeout(computerTimer);
+      computerTimer = null;
+      thinking = false;
+    }
+    if (puzzleActive) startNewGame();
+    activeView = view;
+    render();
+    if (view === "play" && computerMode && state.turn === "b" && !gameOver) scheduleComputerMove();
   }
 
   function undoMove() {
@@ -657,6 +867,7 @@
     selected = null;
     selectedMoves = [];
     lastMove = history.length ? { from: history[history.length - 1].move.from, to: history[history.length - 1].move.to } : null;
+    if (!puzzleActive && !computerMode) flipped = state.turn === "b";
     promotionElement.hidden = true;
     render();
   }
@@ -668,6 +879,36 @@
   });
   document.getElementById("new-game").addEventListener("click", startNewGame);
   undoButton.addEventListener("click", undoMove);
+  var navigationButtons = document.querySelectorAll("[data-view]");
+  for (var navIndex = 0; navIndex < navigationButtons.length; navIndex += 1) {
+    navigationButtons[navIndex].addEventListener("click", function () {
+      showView(this.getAttribute("data-view"));
+    });
+  }
+  document.getElementById("bot-library").addEventListener("click", function (event) {
+    var target = event.target;
+    while (target && target !== this && !target.getAttribute("data-level")) target = target.parentNode;
+    if (!target || target === this) return;
+    botLevel = Number(target.getAttribute("data-level"));
+    renderView();
+  });
+  document.getElementById("start-bot-game").addEventListener("click", function () {
+    computerMode = true;
+    computerModeButton.className = "mode-button active";
+    friendModeButton.className = "mode-button";
+    computerModeButton.setAttribute("aria-pressed", "true");
+    friendModeButton.setAttribute("aria-pressed", "false");
+    activeView = "play";
+    startNewGame();
+  });
+  document.getElementById("show-hint").addEventListener("click", function () {
+    puzzleHintShown = !puzzleHintShown;
+    render();
+  });
+  document.getElementById("next-puzzle").addEventListener("click", function () {
+    puzzleIndex = (puzzleIndex + 1) % PUZZLES.length;
+    loadPuzzle();
+  });
   document.getElementById("flip").addEventListener("click", function () {
     flipped = !flipped;
     this.setAttribute("aria-pressed", flipped ? "true" : "false");

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f1e8">
-  <meta name="description" content="A simple, touch-friendly chess game designed for Kindle browsers.">
-  <title>Chesserly — Chess for your Kindle</title>
+  <meta name="description" content="Play chess, challenge bots, or solve puzzles in a touch-friendly Kindle browser game.">
+  <title>Chesserly — Chess, bots & puzzles</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -16,51 +16,108 @@
         <span class="brand-mark" aria-hidden="true">♞</span>
         <span>CHESSERLY</span>
       </a>
+      <nav class="main-nav" aria-label="Main menu">
+        <button class="nav-button active" type="button" data-view="play" aria-current="page">Play</button>
+        <button class="nav-button" type="button" data-view="bots">Bots</button>
+        <button class="nav-button" type="button" data-view="puzzles">Puzzles</button>
+      </nav>
       <span class="device-note">A quiet game, wherever you are.</span>
     </header>
 
-    <section class="game" aria-label="Chess game">
+    <section id="game" class="game" aria-label="Chess game">
       <div class="board-wrap">
         <div class="player-strip opponent-strip">
-          <span class="player-piece" aria-hidden="true">♚</span>
-          <span id="opponent-name">Computer</span>
-          <span class="player-color">BLACK</span>
+          <span id="top-player-piece" class="player-piece" aria-hidden="true">♚</span>
+          <span id="top-player-name">Marlow</span>
+          <span id="top-player-color" class="player-color">BLACK</span>
         </div>
         <div id="board" class="board" role="grid" aria-label="Chess board"></div>
         <div class="player-strip">
-          <span class="player-piece white-piece" aria-hidden="true">♔</span>
-          <span>You</span>
-          <span class="player-color">WHITE</span>
+          <span id="bottom-player-piece" class="player-piece white-piece" aria-hidden="true">♔</span>
+          <span id="bottom-player-name">You</span>
+          <span id="bottom-player-color" class="player-color">WHITE</span>
         </div>
       </div>
 
       <aside class="panel" aria-label="Game controls">
-        <p class="eyebrow">YOUR NEXT MOVE</p>
+        <p id="panel-eyebrow" class="eyebrow">YOUR NEXT MOVE</p>
         <h1 id="game-status" aria-live="polite">Choose a square to begin.</h1>
 
-        <div class="mode-picker" role="group" aria-label="Choose who to play">
-          <button id="computer-mode" class="mode-button active" type="button" aria-pressed="true">Play computer</button>
-          <button id="friend-mode" class="mode-button" type="button" aria-pressed="false">Play a friend</button>
-        </div>
-
-        <div class="action-row">
-          <button id="new-game" class="action-button primary" type="button">New game</button>
-          <button id="undo" class="action-button" type="button" disabled>Undo</button>
-          <button id="flip" class="action-button" type="button" aria-pressed="false">Flip board</button>
-        </div>
-
-        <section class="moves-section" aria-labelledby="moves-heading">
-          <div class="section-heading">
-            <h2 id="moves-heading">Moves</h2>
-            <span id="move-count">0</span>
+        <div id="play-panel">
+          <div class="mode-picker" role="group" aria-label="Choose who to play">
+            <button id="computer-mode" class="mode-button active" type="button" aria-pressed="true">Play computer</button>
+            <button id="friend-mode" class="mode-button" type="button" aria-pressed="false">Two players</button>
           </div>
-          <ol id="move-list" class="move-list" aria-label="Move history">
-            <li class="empty-moves">Your moves will appear here.</li>
-          </ol>
-        </section>
 
-        <p class="tip"><span aria-hidden="true">TIP</span> Tap a piece, then tap where you want it to go.</p>
+          <div class="action-row">
+            <button id="new-game" class="action-button primary" type="button">New game</button>
+            <button id="undo" class="action-button" type="button" disabled>Undo</button>
+            <button id="flip" class="action-button" type="button" aria-pressed="false">Flip board</button>
+          </div>
+
+          <section id="moves-section" class="moves-section" aria-labelledby="moves-heading">
+            <div class="section-heading">
+              <h2 id="moves-heading">Moves</h2>
+              <span id="move-count">0</span>
+            </div>
+            <ol id="move-list" class="move-list" aria-label="Move history">
+              <li class="empty-moves">Your moves will appear here.</li>
+            </ol>
+          </section>
+
+          <p class="tip"><span aria-hidden="true">TIP</span> Tap a piece, then tap where you want it to go.</p>
+        </div>
+
+      <div id="puzzle-panel" hidden>
+        <div class="puzzle-card">
+          <p class="eyebrow">TACTICAL CHALLENGE</p>
+          <h2 id="puzzle-title">Mate in one</h2>
+          <p id="puzzle-description" class="puzzle-description"></p>
+          <p id="puzzle-hint" class="puzzle-hint" hidden></p>
+          <p id="puzzle-feedback" class="puzzle-feedback" aria-live="polite"></p>
+          <div class="puzzle-actions">
+            <button id="show-hint" class="action-button" type="button">Show hint</button>
+            <button id="next-puzzle" class="action-button primary" type="button">Next puzzle</button>
+          </div>
+          <p id="puzzle-progress" class="puzzle-progress"></p>
+        </div>
+        <section id="puzzle-moves-section" class="moves-section" aria-labelledby="puzzle-moves-heading">
+          <div class="section-heading">
+            <h2 id="puzzle-moves-heading">Your solution</h2>
+          </div>
+          <ol id="puzzle-move-list" class="puzzle-move-list"></ol>
+        </section>
       </aside>
+    </section>
+
+    <section id="bot-library" class="bot-library" aria-labelledby="bots-heading" hidden>
+      <div class="bot-intro">
+        <p class="eyebrow">FIND YOUR OPPONENT</p>
+        <h1 id="bots-heading">Choose a bot</h1>
+        <p>Pick a playing strength, then start a fresh game as White.</p>
+      </div>
+      <div class="bot-cards">
+        <button class="bot-card" type="button" data-level="0" aria-pressed="false">
+          <span class="bot-avatar" aria-hidden="true">♟</span>
+          <span class="bot-name">Pip</span>
+          <span class="bot-rating">BEGINNER</span>
+          <span class="bot-description">A friendly first opponent. Great for learning the rules.</span>
+        </button>
+        <button class="bot-card selected" type="button" data-level="1" aria-pressed="true">
+          <span class="bot-avatar" aria-hidden="true">♞</span>
+          <span class="bot-name">Marlow</span>
+          <span class="bot-rating">CLUB PLAYER</span>
+          <span class="bot-description">Looks ahead and spots simple captures and threats.</span>
+        </button>
+        <button class="bot-card" type="button" data-level="2" aria-pressed="false">
+          <span class="bot-avatar" aria-hidden="true">♛</span>
+          <span class="bot-name">Vera</span>
+          <span class="bot-rating">CHALLENGE</span>
+          <span class="bot-description">Thinks a little deeper. Take your time with each move.</span>
+        </button>
+      </div>
+      <button id="start-bot-game" class="action-button primary start-bot-button" type="button">Play Marlow</button>
+      <p class="bot-note">Bots are built in, so no sign-in or internet connection is needed after the page loads.</p>
     </section>
 
     <div id="promotion" class="promotion-backdrop" hidden>
